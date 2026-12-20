@@ -1,0 +1,78 @@
+name: Genius-as-a-Service
+on:
+  schedule:
+    - cron: '2-59/5 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+concurrency:
+  group: gaas-badge
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && github.ref != 'refs/heads/gaas-status'
+    runs-on: ubuntu-slim
+    timeout-minutes: 4
+    permissions:
+      contents: read
+    outputs:
+      hp: ${{ steps.read.outputs.hp }}
+    steps:
+      - name: Select one quota source
+        id: source
+        shell: bash
+        env:
+          CODEX_CONFIGURED: ${{ secrets.CODEX_ACCESS_TOKEN != '' }}
+          URL_CONFIGURED: ${{ secrets.QUOTA_URL != '' }}
+        run: |
+          if [[ "$CODEX_CONFIGURED" == true && "$URL_CONFIGURED" == true ]]; then
+            echo "::error::Set only one of CODEX_ACCESS_TOKEN or QUOTA_URL."
+            exit 1
+          elif [[ "$CODEX_CONFIGURED" == true ]]; then
+            echo "kind=codex" >> "$GITHUB_OUTPUT"
+          elif [[ "$URL_CONFIGURED" == true ]]; then
+            echo "kind=http" >> "$GITHUB_OUTPUT"
+          else
+            echo "Add CODEX_ACCESS_TOKEN or QUOTA_URL in Actions secrets to enable your badge." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        if: steps.source.outputs.kind != ''
+        with:
+          persist-credentials: false
+      - name: Install the pinned Codex CLI
+        if: steps.source.outputs.kind == 'codex'
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/cli" --ignore-scripts --no-audit --no-fund --include=optional @openai/codex@0.176.1
+          "$RUNNER_TEMP/cli/node_modules/.bin/codex" --version
+          echo "$RUNNER_TEMP/cli/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Read remaining percentage
+        if: steps.source.outputs.kind != ''
+        id: read
+        shell: bash
+        env:
+          CODEX_ACCESS_TOKEN: ${{ secrets.CODEX_ACCESS_TOKEN }}
+          QUOTA_URL: ${{ secrets.QUOTA_URL }}
+          QUOTA_TOKEN: ${{ steps.source.outputs.kind == 'http' && secrets.QUOTA_TOKEN || '' }}
+        run: |
+          set -euo pipefail
+          if ! hp="$(python3 -I collect.py)" || [[ ! "$hp" =~ ^(100|[1-9]?[0-9])$ ]]; then
+            hp=unknown
+          fi
+          echo "hp=$hp" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: collect
+    if: needs.collect.outputs.hp != ''
+    runs-on: ubuntu-slim
+    timeout-minutes: 3
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Publish SVG to this fork
+        env:
+          GENIUS_HP: ${{ needs.collect.outputs.hp }}
+        run: python3 -I publish.py

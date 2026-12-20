@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="208" height="24" viewBox="0 0 208 24" role="img" aria-label="天才程序员 0% · 已陨落">
+  <title>天才程序员 0% · 已陨落</title>
+  <clipPath id="r"><rect width="208" height="24" rx="5"/></clipPath>
+  <g clip-path="url(#r)">
+    <path fill="#202838" d="M0 0h96v24H0z"/>
+    <path fill="#b42345" d="M96 0h112v24H96z"/>
+  </g>
+  <g transform="translate(9 6) scale(2)">
+    <path fill="#ff647d" d="M1 0h1v1h-1zM2 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM0 1h1v1h-1zM1 1h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM3 5h1v1h-1z"/>
+    <path fill="white" d="M1 1h1v1H1z"/>
+  </g>
+  <g fill="white" font-size="12" font-weight="600" text-anchor="middle" font-family="Verdana,DejaVu Sans,PingFang SC,Microsoft YaHei,Noto Sans CJK SC,sans-serif">
+    <text x="58" y="16.4">天才程序员</text>
+    <text x="152" y="16.4">0% · 已陨落</text>
+  </g>
+</svg>
